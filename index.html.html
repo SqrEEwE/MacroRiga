@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+    <meta charset="UTF-8">
+    <title>MacroRiga - Uztura Filtrs</title>
+    <style>
+        body { font-family: sans-serif; background: #f4f4f4; padding: 20px; }
+        .container { max-width: 600px; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .meal { border-bottom: 1px solid #ddd; padding: 10px 0; }
+        .bad { color: red; font-weight: bold; }
+        .stats { font-size: 0.9em; color: #555; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>MacroRiga 🥗</h1>
+        <p>Filtrē Rīgas piedāvājumus bez: <b>siera, tomātiem, biezpiena</b></p>
+        
+        <input type="text" id="search" placeholder="Meklēt ēdienu..." onkeyup="filterMeals()" style="width:100%; padding:10px; margin-bottom:20px;">
+        
+        <div id="mealList"></div>
+    </div>
+
+    <script>
+        // "Datubāze" ar Rīgas piedāvājumiem
+        const meals = [
+            { name: "Vistas fileja ar rīsiem", ingredients: ["vista", "rīsi", "brokoļi"], cal: 450, p: 40, f: 5, c: 50 },
+            { name: "Grieķu salāti", ingredients: ["tomāti", "siers", "olīvas"], cal: 300, p: 8, f: 20, c: 10 },
+            { name: "Biezpiena plācenīši", ingredients: ["biezpiens", "milti", "olas"], cal: 500, p: 30, f: 15, c: 45 },
+            { name: "Liellopa burgers", ingredients: ["gaļa", "maize", "siers", "tomāti"], cal: 750, p: 35, f: 40, c: 50 },
+            { name: "Lēcu zupa", ingredients: ["lēcas", "burkāni", "sīpoli"], cal: 350, p: 20, f: 2, c: 45 },
+
+            // --- LIDO ---
+            { name: "Lido: Vistas šašliks", ingredients: ["vista", "sīpoli", "marināde"], cal: 420, p: 45, f: 25, c: 5 },
+            { name: "Lido: Cūkgaļas šnicele", ingredients: ["cūkgaļa", "olas", "milti", "rīvmaize"], cal: 550, p: 35, f: 35, c: 25 },
+            { name: "Lido: Cepti kartupeļi", ingredients: ["kartupeļi", "eļļa", "garšvielas"], cal: 310, p: 4, f: 15, c: 40 },
+            { name: "Lido: Grieķu salāti", ingredients: ["tomāti", "feta siers", "gurķi", "olīvas"], cal: 280, p: 6, f: 22, c: 10 }, // БЛОК: siers, tomāti
+            { name: "Lido: Biezpiena sieriņš", ingredients: ["biezpiens", "šokolāde", "cukurs"], cal: 320, p: 10, f: 15, c: 35 }, // БЛОК: biezpiens
+
+            // --- GAN BEI ---
+            { name: "Gan Bei: Vistas gaļa saldskābā mērcē", ingredients: ["vista", "paprika", "ananasu mērce"], cal: 580, p: 38, f: 30, c: 40 },
+            { name: "Gan Bei: Philadelphia maki", ingredients: ["rīsi", "lasis", "krēmsiers", "gurķis"], cal: 350, p: 12, f: 18, c: 35 }, // БЛОК: siers
+            { name: "Gan Bei: Udon nūdeles ar liellopu", ingredients: ["nūdeles", "liellops", "sojas mērce", "dārzeņi"], cal: 620, p: 32, f: 20, c: 75 },
+            { name: "Gan Bei: Miso zupa", ingredients: ["tofu", "miso pasta", "aļģes"], cal: 120, p: 8, f: 5, c: 10 },
+
+            // --- VAIRĀK SAULES ---
+            { name: "Vairāk Saules: Pasta ar lasi", ingredients: ["pasta", "lasis", "saldais krējums"], cal: 650, p: 28, f: 30, c: 65 },
+            { name: "Vairāk Saules: Margarita", ingredients: ["mīkla", "tomāti", "mocarella siers"], cal: 850, p: 30, f: 40, c: 90 } // БЛОК: siers, tomāti
+        ];
+
+        const blacklist = ["siers", "tomāti", "biezpien"];
+
+        function filterMeals() {
+            const query = document.getElementById('search').value.toLowerCase();
+            const list = document.getElementById('mealList');
+            list.innerHTML = "";
+
+            meals.forEach(meal => {
+                const hasBadIngredient = meal.ingredients.some(ing => blacklist.some(b => ing.includes(b)));
+                const matchesSearch = meal.name.toLowerCase().includes(query);
+
+                if (matchesSearch) {
+                    const div = document.createElement('div');
+                    div.className = "meal";
+                    
+                    if (hasBadIngredient) {
+                        div.innerHTML = `<s>${meal.name}</s> <span class="bad">Satur aizliegtas sastāvdaļas!</span>`;
+                    } else {
+                        div.innerHTML = `<b>${meal.name}</b><br>
+                                         <span class="stats">K: ${meal.cal} | O: ${meal.p}g | T: ${meal.f}g | Og: ${meal.c}g</span><br>
+                                         <small>Sastāvs: ${meal.ingredients.join(", ")}</small>`;
+                    }
+                    list.appendChild(div);
+                }
+            });
+        }
+        filterMeals(); // Sākotnējā ielāde
+    </script>
+</body>
+</html>
